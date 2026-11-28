@@ -5,7 +5,7 @@
 [![Ollama](https://img.shields.io/badge/Ollama-local%20models-111111)](https://github.com/ollama/ollama) [![Latest release](https://img.shields.io/github/v/release/drakeg/madmallards-code?include_prereleases)](https://github.com/drakeg/madmallards-code/releases)
 
 
-**Mad Mallard Code** is a self-hosted AI coding workbench by **Mad Mallard Solutions**. It is a separate product from **Mad Mallards Adventures**, the only established plural Mad Mallards brand.
+**Mad Mallard Code** is a self-hosted AI coding workbench by **Mad Mallard Solutions**. It is a separate product from **Mad Mallards Adventures**, the only established plural brand.
 
 A self-hosted AI coding platform, built iteratively with Scrum.
 
