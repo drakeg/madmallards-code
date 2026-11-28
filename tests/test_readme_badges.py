@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_readme_badges_reflect_current_manifests_and_workflow():
     readme = (ROOT / "README.md").read_text()
     top = readme.splitlines()
-    assert top[0] == "# Mad Mallards Code"
+    assert top[0] == "# Mad Mallard Code"
     badge_rows = top[2:5]
     assert len(badge_rows) == 3
     assert all("[![" in row for row in badge_rows)
