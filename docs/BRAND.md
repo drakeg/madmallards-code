@@ -1,8 +1,8 @@
-# Mad Mallards Code — visual design system
+# Mad Mallard Code — visual design system
 
 ## Direction and decision
 
-**Approved direction:** The user selected concept 1, a bold green mallard mascot with a coding terminal and coral CODE lettering. This product is **Mad Mallards Code**. Its parent company is **Mad Mallard Solutions** (singular Mallard), *not* Mad Mallards Adventures. The production SVG in this repository is a scalable, hand-authored adaptation of that selected concept, not a pixel-identical export of the initial generated concept image. The company attribution appears in the mark and login page.
+**Approved direction:** The user selected concept 1, a bold green mallard mascot with a coding terminal and coral CODE lettering. This product is **Mad Mallard Code**. Its parent company is **Mad Mallard Solutions**. **Mad Mallards Adventures** is a separate, intentionally plural brand; all other Mad Mallard product names are singular by default. The production SVG in this repository is a scalable, hand-authored adaptation of that selected concept, not a pixel-identical export of the initial generated concept image. The company attribution appears in the mark and login page.
 
 ## Color roles
 
@@ -26,7 +26,7 @@ Desktop: fixed-height command bar, scrolling repository rail, spacious work area
 
 ## Assets and provenance
 
-Original production SVG assets now live in `app/static/brand/mad-mallards-code-logo.svg` and `app/static/brand/favicon.svg`. They are adapted from the user's chosen mascot concept and explicitly credit **Mad Mallard Solutions**. The logo and favicon are self-contained, vector-scalable, and available to the public login screen, while authenticated application CSS and APIs remain access-controlled. No external fonts or paid assets are bundled. Bootstrap 5.3.3 CSS is served locally under `app/static/vendor/bootstrap/` with its MIT license.
+Original production SVG assets now live in `app/static/brand/mad-mallard-code-logo.svg` and `app/static/brand/favicon.svg`. They are adapted from the user's chosen mascot concept and explicitly credit **Mad Mallard Solutions**. The logo and favicon are self-contained, vector-scalable, and available to the public login screen, while authenticated application CSS and APIs remain access-controlled. No external fonts or paid assets are bundled. Bootstrap 5.3.3 CSS is served locally under `app/static/vendor/bootstrap/` with its MIT license.
 
 ### Vendored Bootstrap checksum
 
@@ -38,4 +38,8 @@ License: `app/static/vendor/bootstrap/LICENSE` (MIT, Bootstrap Authors).
 
 ## Logo usage
 
-Use the wide logo on the signed-in command bar and welcome screen, and the compact mallard-terminal emblem as the favicon. Preserve the product/company distinction: `Mad Mallards Code` is the product; `Mad Mallard Solutions` owns it. Do not substitute `Mad Mallards Adventures` in this project. Keep alt text for screen readers, with the mascot purely decorative where already described in the accessible link label. Do not use the full logo as a tiny square favicon.
+Use the wide logo on the signed-in command bar and welcome screen, and the compact mallard-terminal emblem as the favicon. Preserve the product/company distinction: `Mad Mallard Code` is the product; `Mad Mallard Solutions` owns it. Do not substitute `Mad Mallards Adventures` in this project. Keep alt text for screen readers, with the mascot purely decorative where already described in the accessible link label. Do not use the full logo as a tiny square favicon.
+
+## Naming standard
+
+Use **Mad Mallard** (singular) for the company, this coding product, and future products unless explicitly named otherwise. The sole established plural brand is **Mad Mallards Adventures**, which includes both owners. Do not change the existing `drakeg/madmallards-code` repository slug, Docker service identifiers or stored database names as part of this visible-name correction; those are technical identifiers whose migration must be planned separately.

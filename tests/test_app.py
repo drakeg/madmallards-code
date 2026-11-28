@@ -20,5 +20,5 @@ def test_info():
 def test_home():
     result = client.get("/")
     assert result.status_code == 200
-    assert "Mad Mallards Code" in result.text
+    assert "Mad Mallard Code" in result.text
     assert 'id="composer"' in result.text

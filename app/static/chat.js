@@ -26,7 +26,7 @@
     el.className = "message " + (role === "user" ? "message-user" : "message-assistant");
     const heading = document.createElement("div");
     heading.className = "message-role";
-    heading.textContent = role === "user" ? "You" : "Mad Mallards Code";
+    heading.textContent = role === "user" ? "You" : "Mad Mallard Code";
     const body = document.createElement("div");
     body.className = "message-text";
     body.textContent = content;

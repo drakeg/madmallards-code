@@ -13,7 +13,7 @@ from app.conversations import router as conversations_router
 from app.github_status import router as github_router
 from app.workspaces import router as workspaces_router
 
-app = FastAPI(title="Mad Mallards Code", version="0.1.0")
+app = FastAPI(title="Mad Mallard Code", version="0.1.0")
 
 
 @app.middleware("http")
@@ -23,7 +23,7 @@ async def require_login(request: Request, call_next):
         "/auth/login",
         "/favicon.ico",
         "/static/brand/favicon.svg",
-        "/static/brand/mad-mallards-code-logo.svg",
+        "/static/brand/mad-mallard-code-logo.svg",
     }:
         return await call_next(request)
     if not authenticated(request):
@@ -58,9 +58,9 @@ def health() -> dict[str, str]:
 
 @app.get("/api/v1/info")
 def info() -> dict[str, str]:
-    return {"name": "Mad Mallards Code", "version": "0.1.0", "phase": "foundation"}
+    return {"name": "Mad Mallard Code", "version": "0.1.0", "phase": "foundation"}
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallards Code"})
+    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallard Code"})

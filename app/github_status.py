@@ -15,7 +15,7 @@ class GitHubPublic:
     async def overview(self, owner: str, repo: str) -> dict:
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "MadMallardsCode-ReadOnly/1.0",
+            "User-Agent": "MadMallardCode-ReadOnly/1.0",
             "X-GitHub-Api-Version": "2022-11-28",
         }
         async with httpx.AsyncClient(

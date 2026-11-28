@@ -1,4 +1,4 @@
-"""Read-only, timeout-bounded diagnosis for Mad Mallards Code."""
+"""Read-only, timeout-bounded diagnosis for Mad Mallard Code."""
 import argparse
 import json
 import subprocess

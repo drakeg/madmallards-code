@@ -1,4 +1,4 @@
-/* Mad Mallards Code · restrained developer-workbench design */
+/* Mad Mallard Code · restrained developer-workbench design */
 :root {
   color-scheme: light;
   --ink:#152332; --muted:#58697c; --navy:#0e1724; --navy-soft:#142337;
@@ -117,7 +117,7 @@ body {background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,
 }
 
 
-/* MMC-031: Mascot-led visual identity | Mad Mallards Code by Mad Mallard Solutions */
+/* MMC-031: Mascot-led visual identity | Mad Mallard Code by Mad Mallard Solutions */
 :root {
   --navy:#042924;
   --navy-soft:#0c292d;
