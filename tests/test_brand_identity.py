@@ -13,7 +13,7 @@ BRAND_DIR = ROOT / "app" / "static" / "brand"
 def test_product_and_parent_company_are_distinct():
     with TestClient(app) as client:
         html = client.get("/").text
-        logo = client.get("/static/brand/mad-mallards-code-logo.svg")
+        logo = client.get("/static/brand/mad-mallard-code-logo.svg")
         favicon = client.get("/static/brand/favicon.svg")
     assert "Mad Mallard Code | By Mad Mallard Solutions" in html
     assert 'class="brand-art"' in html
@@ -36,7 +36,7 @@ def test_login_logo_available_without_login_and_other_assets_protected(tmp_path,
     monkeypatch.setattr(main, "authenticated", lambda request: False)
     with TestClient(app, follow_redirects=False) as client:
         assert client.get("/auth/login").status_code == 200
-        assert client.get("/static/brand/mad-mallards-code-logo.svg").status_code == 200
+        assert client.get("/static/brand/mad-mallard-code-logo.svg").status_code == 200
         assert client.get("/static/brand/favicon.svg").status_code == 200
         assert client.get("/static/chat.css").status_code == 303
         assert client.get("/api/v1/workspaces").status_code == 401
