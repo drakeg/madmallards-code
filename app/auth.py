@@ -85,7 +85,7 @@ small{color:#556b78;display:block;font-size:.75rem;line-height:1.65;overflow-wra
 #status{color:#9f2424;min-height:1.4em;font-size:.88rem}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style></head>
-<body><main><img class="login-logo" src="/static/brand/mad-mallards-code-logo.svg" alt="Mad Mallard Code by Mad Mallard Solutions" width="355" height="129"><span class="eyebrow">MAD MALLARD SOLUTIONS / LOCAL AI</span><h1>Welcome back.</h1><p>Sign in to your local coding workbench.</p>
+<body><main><img class="login-logo" src="/static/brand/mad-mallard-code-logo.svg" alt="Mad Mallard Code by Mad Mallard Solutions" width="355" height="129"><span class="eyebrow">MAD MALLARD SOLUTIONS / LOCAL AI</span><h1>Welcome back.</h1><p>Sign in to your local coding workbench.</p>
 <form id="login">
 <label for="username">Username</label>
 <input id="username" name="username" autocomplete="username" maxlength="64" required autofocus>
