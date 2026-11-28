@@ -13,7 +13,7 @@ from app.conversations import router as conversations_router
 from app.github_status import router as github_router
 from app.workspaces import router as workspaces_router
 
-app = FastAPI(title="Mad Mallards Code", version="0.1.0")
+app = FastAPI(title="Mad Mallard Code", version="0.1.0")
 
 
 @app.middleware("http")
@@ -58,9 +58,9 @@ def health() -> dict[str, str]:
 
 @app.get("/api/v1/info")
 def info() -> dict[str, str]:
-    return {"name": "Mad Mallards Code", "version": "0.1.0", "phase": "foundation"}
+    return {"name": "Mad Mallard Code", "version": "0.1.0", "phase": "foundation"}
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallards Code"})
+    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallard Code"})
