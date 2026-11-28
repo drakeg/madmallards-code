@@ -5,7 +5,7 @@
 [![Ollama](https://img.shields.io/badge/Ollama-local%20models-111111)](https://github.com/ollama/ollama) [![Latest release](https://img.shields.io/github/v/release/drakeg/madmallards-code?include_prereleases)](https://github.com/drakeg/madmallards-code/releases)
 
 
-**Mad Mallard Code** is a self-hosted AI coding workbench by **Mad Mallard Solutions**. It is a separate product from Mad Mallards Adventures.
+**Mad Mallard Code** is a self-hosted AI coding workbench by **Mad Mallard Solutions**. It is a separate product from **Mad Mallards Adventures**, the only established plural Mad Mallards brand.
 
 A self-hosted AI coding platform, built iteratively with Scrum.
 
@@ -244,3 +244,5 @@ Keep the pinned version, license and checksum synchronized during updates.
 ## Product identity
 
 The approved visual direction is the first mascot-led mallard and terminal logo concept, with an original scalable site SVG and an independent favicon in `app/static/brand/`. The brand lockup identifies **Mad Mallard Code**, with **by Mad Mallard Solutions** as the company credit. No Mad Mallards Adventures branding is used in this product. See [brand guidelines](docs/BRAND.md).
+
+**Naming convention:** Default to **Mad Mallard** (singular) for products and company branding. **Mad Mallards Adventures** is intentionally plural. The existing repository URL and internal Docker/database identifiers are retained for compatibility, not as the product's public name.
