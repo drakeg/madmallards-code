@@ -15,14 +15,14 @@ def test_product_and_parent_company_are_distinct():
         html = client.get("/").text
         logo = client.get("/static/brand/mad-mallards-code-logo.svg")
         favicon = client.get("/static/brand/favicon.svg")
-    assert "Mad Mallards Code | By Mad Mallard Solutions" in html
+    assert "Mad Mallard Code | By Mad Mallard Solutions" in html
     assert 'class="brand-art"' in html
     assert 'class="welcome-brand"' in html
     assert 'rel="icon" type="image/svg+xml"' in html
     assert logo.status_code == 200
     assert favicon.status_code == 200
     assert "MAD MALLARD SOLUTIONS" in logo.text
-    assert "Mad Mallards Code" in logo.text
+    assert "Mad Mallard Code" in logo.text
     assert "Adventures" not in html + logo.text
     assert ElementTree.fromstring(logo.text).tag.endswith("svg")
     assert ElementTree.fromstring(favicon.text).tag.endswith("svg")
