@@ -1,8 +1,8 @@
-# Mad Mallards Code — visual design system
+# Mad Mallard Code — visual design system
 
 ## Direction and decision
 
-**Approved direction:** The user selected concept 1, a bold green mallard mascot with a coding terminal and coral CODE lettering. This product is **Mad Mallards Code**. Its parent company is **Mad Mallard Solutions** (singular Mallard), *not* Mad Mallards Adventures. The production SVG in this repository is a scalable, hand-authored adaptation of that selected concept, not a pixel-identical export of the initial generated concept image. The company attribution appears in the mark and login page.
+**Approved direction:** The user selected concept 1, a bold green mallard mascot with a coding terminal and coral CODE lettering. This product is **Mad Mallard Code**. Its parent company is **Mad Mallard Solutions** (singular Mallard), *not* Mad Mallards Adventures. The production SVG in this repository is a scalable, hand-authored adaptation of that selected concept, not a pixel-identical export of the initial generated concept image. The company attribution appears in the mark and login page.
 
 ## Color roles
 
@@ -38,4 +38,4 @@ License: `app/static/vendor/bootstrap/LICENSE` (MIT, Bootstrap Authors).
 
 ## Logo usage
 
-Use the wide logo on the signed-in command bar and welcome screen, and the compact mallard-terminal emblem as the favicon. Preserve the product/company distinction: `Mad Mallards Code` is the product; `Mad Mallard Solutions` owns it. Do not substitute `Mad Mallards Adventures` in this project. Keep alt text for screen readers, with the mascot purely decorative where already described in the accessible link label. Do not use the full logo as a tiny square favicon.
+Use the wide logo on the signed-in command bar and welcome screen, and the compact mallard-terminal emblem as the favicon. Preserve the product/company distinction: `Mad Mallard Code` is the product; `Mad Mallard Solutions` owns it. Do not substitute `Mad Mallards Adventures` in this project. Keep alt text for screen readers, with the mascot purely decorative where already described in the accessible link label. Do not use the full logo as a tiny square favicon.
