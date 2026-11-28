@@ -23,7 +23,7 @@ async def require_login(request: Request, call_next):
         "/auth/login",
         "/favicon.ico",
         "/static/brand/favicon.svg",
-        "/static/brand/mad-mallards-code-logo.svg",
+        "/static/brand/mad-mallard-code-logo.svg",
     }:
         return await call_next(request)
     if not authenticated(request):
