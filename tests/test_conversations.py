@@ -8,9 +8,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.api_models import provider
+from app.auth import current_user_id
 from app.conversations import session_factory
 from app.main import app
-from app.models import Base
+from app.models import Base, User
 from app.ollama import OllamaProvider
 
 
@@ -20,6 +21,12 @@ def client(tmp_path):
     engine = create_engine(f"sqlite:///{database}")
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
+
+    with factory() as db:
+        db.add(User(id="owner-1", username="owner", password_hash="test-hash", is_active=True))
+        db.add(User(id="owner-2", username="other", password_hash="test-hash", is_active=True))
+        db.commit()
+    acting_user = {"id": "owner-1"}
 
     def respond(request):
         if request.url.path == "/api/tags":
@@ -37,9 +44,11 @@ def client(tmp_path):
 
     local = OllamaProvider("http://localhost:11434", httpx.MockTransport(respond))
     app.dependency_overrides[session_factory] = lambda: factory
+    app.dependency_overrides[current_user_id] = lambda: acting_user["id"]
     app.dependency_overrides[provider] = lambda: local
     try:
         with TestClient(app) as test_client:
+            test_client.acting_user = acting_user
             yield test_client
     finally:
         app.dependency_overrides.clear()
@@ -100,3 +109,30 @@ def test_frontend_contains_chat_controls(client):
     js = client.get("/static/chat.js")
     assert js.status_code == 200
     assert 'requestSubmit()' in js.text
+
+
+def test_users_cannot_list_read_or_stream_each_others_conversations(client):
+    first = client.post("/api/v1/conversations", json={"title": "Private owner chat"})
+    assert first.status_code == 201
+    owner_cid = first.json()["id"]
+    assert len(client.get("/api/v1/conversations").json()["conversations"]) == 1
+
+    client.acting_user["id"] = "owner-2"
+    assert client.get("/api/v1/conversations").json()["conversations"] == []
+    assert client.get(f"/api/v1/conversations/{owner_cid}").status_code == 404
+    blocked = client.post(
+        f"/api/v1/conversations/{owner_cid}/messages",
+        json={"model": "qwen3:4b", "prompt": "Can you help?"},
+    )
+    assert blocked.status_code == 404
+    second = client.post("/api/v1/conversations", json={"title": "Second user's chat"})
+    assert second.status_code == 201
+    assert [row["id"] for row in client.get("/api/v1/conversations").json()["conversations"]] == [
+        second.json()["id"]
+    ]
+
+    client.acting_user["id"] = "owner-1"
+    assert client.get(f"/api/v1/conversations/{second.json()['id']}").status_code == 404
+    assert [row["id"] for row in client.get("/api/v1/conversations").json()["conversations"]] == [
+        owner_cid
+    ]
