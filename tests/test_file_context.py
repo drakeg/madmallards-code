@@ -8,9 +8,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.api_models import provider
+from app.auth import current_user_id
 from app.conversations import session_factory
 from app.main import app
-from app.models import Base
+from app.models import Base, User
 from app.ollama import OllamaProvider
 from app.workspaces import workspace_root
 
@@ -29,6 +30,9 @@ def client(tmp_path):
     engine = create_engine(f"sqlite:///{database}")
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
+    with factory() as db:
+        db.add(User(id="file-owner", username="file-owner", password_hash="test-hash", is_active=True))
+        db.commit()
     payloads = []
 
     def respond(request):
@@ -43,6 +47,7 @@ def client(tmp_path):
         "http://localhost:11434", httpx.MockTransport(respond)
     )
     app.dependency_overrides[session_factory] = lambda: factory
+    app.dependency_overrides[current_user_id] = lambda: "file-owner"
     app.dependency_overrides[workspace_root] = lambda: workspaces
     try:
         with TestClient(app) as test_client:
