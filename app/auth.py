@@ -6,8 +6,9 @@ import time
 from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pwdlib import PasswordHash
 from sqlalchemy import select
@@ -81,6 +82,24 @@ def current_user_id(request: Request) -> str:
             return row[0]
     except SQLAlchemyError as exc:
         raise HTTPException(status_code=503, detail="Authentication unavailable") from exc
+
+
+def ensure_workspace_admin(user_id: str) -> None:
+    """Fail closed: shared host workspaces are restricted to administrators."""
+    try:
+        with auth_session_factory()() as db:
+            user = db.scalar(select(User).where(
+                User.id == user_id, User.is_admin.is_(True), User.is_active.is_(True)
+            ))
+            if user is None:
+                raise HTTPException(403, "Workspace access requires an administrator")
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, "Workspace access unavailable") from exc
+
+
+def require_workspace_admin(user_id: Annotated[str, Depends(current_user_id)]) -> str:
+    ensure_workspace_admin(user_id)
+    return user_id
 
 
 def login_page() -> HTMLResponse:

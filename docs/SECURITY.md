@@ -54,3 +54,7 @@ The health endpoint is public for Docker health probes. Login data does not
 come from .env. Create/reset an admin with `python -m app.bootstrap_admin`
 after migrations. HTTP LAN access remains unencrypted; add HTTPS before
 internet-facing use. A shared workspace is not yet per-user isolated.
+
+## Shared host workspace boundary
+
+Host-mounted workspaces are administrator-only. Every `/api/v1/workspaces` route checks the active account's database admin flag before listing, reading, or creating read-only proposals. Chat file attachments apply the same check before reading any repository content. Non-admin accounts can still chat but cannot access shared files. Future granular workspace grants must be explicit and tested for cross-user isolation.

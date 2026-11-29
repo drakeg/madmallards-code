@@ -43,6 +43,8 @@ def client(tmp_path):
             return httpx.Response(200, content='{"message":{"content":"42"},"done":false}\n{"done":true}\n')
         return httpx.Response(404)
 
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr("app.conversations.ensure_workspace_admin", lambda user_id: None)
     app.dependency_overrides[provider] = lambda: OllamaProvider(
         "http://localhost:11434", httpx.MockTransport(respond)
     )
@@ -54,6 +56,7 @@ def client(tmp_path):
             yield test_client, payloads
     finally:
         app.dependency_overrides.clear()
+        monkeypatch.undo()
         engine.dispose()
 
 

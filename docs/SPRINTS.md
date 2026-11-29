@@ -156,3 +156,11 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Return 404 for foreign conversation IDs and deny before model/file context operations
 - Test two-user isolation and migration/legacy preservation
 - Next: per-user workspace permissions, authorization roles and HTTPS
+
+## MMC-034 — Fail-closed shared workspace permissions
+
+- Limit shared host repository browser, file previews, and AI proposals to active administrators
+- Enforce administrator checks before injecting workspace files into chat context
+- Keep ordinary authenticated users able to use chat without repository attachments
+- Add negative authorization tests for non-admin and disabled admin users
+- Next: explicit per-user workspace grants, HTTPS termination, and audited permissions management

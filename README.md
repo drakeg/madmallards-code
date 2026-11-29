@@ -250,3 +250,7 @@ The approved visual direction is the first mascot-led mallard and terminal logo 
 ## Conversation privacy and account ownership
 
 Conversations are owned by the authenticated database user. Listing, viewing, or sending messages to another account's conversation returns no data (404 for direct IDs). New chat sessions record the account's ID server-side, not from client input. The additive `0003` migration preserves existing conversations and assigns pre-existing unowned chats to the administrator when available; the admin bootstrap handles records that still lack an owner. This does **not** yet provide separate repository workspace permissions or full production multi-tenancy. Keep LAN access trusted and use HTTPS before exposing credentials on untrusted networks.
+
+## Shared workspace permissions
+
+Until explicit per-user workspace grants are implemented, **only active administrator accounts** can browse the shared repository mount, preview files, attach repository files to model conversations, or request AI code proposals. Ordinary authenticated users can still use chat without attached repository files. The `workspaces` mount remains read-only; this is a deliberate fail-closed policy rather than a complete multi-tenant authorization solution. HTTPS is still required before using untrusted networks.
