@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api_models import provider
-from app.auth import current_user_id
+from app.auth import current_user_id, ensure_workspace_admin
 from app.db import make_session_factory
 from app.models import ChatMessage, CodingSession, Project
 from app.ollama import ModelProviderError, OllamaProvider
@@ -135,6 +135,8 @@ async def post_message(
     # Read file only when explicitly attached to this prompt; never from model instructions.
     context_message = None
     if payload.context_file is not None:
+        # Chat-only access is available to all users; host file context is not.
+        ensure_workspace_admin(user_id)
         attachment = payload.context_file
         selected_path = safe_path(root, attachment.workspace, attachment.path)
         if not selected_path.is_file():
