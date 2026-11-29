@@ -1,4 +1,4 @@
-"""Persistent local chat conversations (single-user localhost MVP)."""
+"""Persistent conversations isolated by authenticated database user."""
 import json
 from collections.abc import AsyncIterator
 from functools import lru_cache
@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api_models import provider
+from app.auth import current_user_id
 from app.db import make_session_factory
 from app.models import ChatMessage, CodingSession, Project
 from app.ollama import ModelProviderError, OllamaProvider
@@ -33,8 +34,10 @@ def conversation_data(record: CodingSession) -> dict[str, str]:
     }
 
 
-def session_record(db: Session, conversation_id: str) -> CodingSession:
-    session = db.get(CodingSession, conversation_id)
+def session_record(db: Session, conversation_id: str, user_id: str) -> CodingSession:
+    session = db.scalar(
+        select(CodingSession).where(CodingSession.id == conversation_id, CodingSession.owner_id == user_id)
+    )
     if session is None:
         raise HTTPException(status_code=404, detail="Conversation not found")
     return session
@@ -56,9 +59,16 @@ class PromptRequest(BaseModel):
 
 
 @router.get("")
-def list_conversations(factory: Annotated[sessionmaker, Depends(session_factory)]) -> dict:
+def list_conversations(
+    factory: Annotated[sessionmaker, Depends(session_factory)],
+    user_id: Annotated[str, Depends(current_user_id)],
+) -> dict:
     with factory() as db:
-        items = db.scalars(select(CodingSession).order_by(CodingSession.created_at.desc())).all()
+        items = db.scalars(
+            select(CodingSession)
+            .where(CodingSession.owner_id == user_id)
+            .order_by(CodingSession.created_at.desc())
+        ).all()
         return {"conversations": [conversation_data(record) for record in items]}
 
 
@@ -66,6 +76,7 @@ def list_conversations(factory: Annotated[sessionmaker, Depends(session_factory)
 def create_conversation(
     payload: ConversationCreate,
     factory: Annotated[sessionmaker, Depends(session_factory)],
+    user_id: Annotated[str, Depends(current_user_id)],
 ) -> dict:
     with factory() as db:
         project = db.scalars(select(Project).order_by(Project.created_at).limit(1)).first()
@@ -73,7 +84,7 @@ def create_conversation(
             project = Project(name="Local workspace")
             db.add(project)
             db.flush()
-        session = CodingSession(project_id=project.id, title=payload.title)
+        session = CodingSession(project_id=project.id, owner_id=user_id, title=payload.title)
         db.add(session)
         db.commit()
         return conversation_data(session)
@@ -83,9 +94,10 @@ def create_conversation(
 def get_conversation(
     conversation_id: str,
     factory: Annotated[sessionmaker, Depends(session_factory)],
+    user_id: Annotated[str, Depends(current_user_id)],
 ) -> dict:
     with factory() as db:
-        record = session_record(db, conversation_id)
+        record = session_record(db, conversation_id, user_id)
         history = db.scalars(
             select(ChatMessage)
             .where(ChatMessage.session_id == conversation_id)
@@ -107,7 +119,12 @@ async def post_message(
     factory: Annotated[sessionmaker, Depends(session_factory)],
     selected: Annotated[OllamaProvider, Depends(provider)],
     root: Annotated[Path, Depends(workspace_root)],
+    user_id: Annotated[str, Depends(current_user_id)],
 ) -> StreamingResponse:
+    # Deny foreign IDs before model discovery or reading any attached workspace file.
+    with factory() as db:
+        session_record(db, conversation_id, user_id)
+
     try:
         available_models = await selected.list_models()
     except ModelProviderError as exc:
@@ -143,7 +160,7 @@ async def post_message(
 
     # Commit the user's message before producing streaming output.
     with factory() as db:
-        record = session_record(db, conversation_id)
+        record = session_record(db, conversation_id, user_id)
         count = db.scalar(
             select(ChatMessage.id).where(ChatMessage.session_id == conversation_id).limit(1)
         )

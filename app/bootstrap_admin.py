@@ -6,11 +6,11 @@ import argparse
 import re
 import secrets
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.auth import PASSWORDS
 from app.db import make_session_factory
-from app.models import AuthSession, User
+from app.models import AuthSession, CodingSession, User
 
 
 def bootstrap(username: str, *, rotate: bool = False) -> str:
@@ -28,7 +28,16 @@ def bootstrap(username: str, *, rotate: bool = False) -> str:
             user.is_admin = True
             db.query(AuthSession).filter(AuthSession.user_id == user.id).delete()
         else:
-            db.add(User(username=username, password_hash=hashed, is_active=True, is_admin=True))
+            user = User(username=username, password_hash=hashed, is_active=True, is_admin=True)
+            db.add(user)
+            db.flush()
+        # Preserve pre-migration conversations by assigning unowned records to
+        # the first administrator. Never reassign already-owned conversations.
+        db.execute(
+            update(CodingSession)
+            .where(CodingSession.owner_id.is_(None))
+            .values(owner_id=user.id)
+        )
         db.commit()
     return password
 

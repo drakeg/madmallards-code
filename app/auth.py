@@ -7,7 +7,7 @@ from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pwdlib import PasswordHash
 from sqlalchemy import select
@@ -57,6 +57,30 @@ def authenticated(request: Request) -> bool:
             return session is not None
     except SQLAlchemyError:
         return False
+
+
+
+def current_user_id(request: Request) -> str:
+    """Resolve the active session to its database user, not a client-supplied ID."""
+    token = request.cookies.get(COOKIE)
+    if not token or len(token) > 256:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        with auth_session_factory()() as db:
+            row = db.execute(
+                select(AuthSession.user_id)
+                .join(User, AuthSession.user_id == User.id)
+                .where(
+                    AuthSession.token_hash == token_digest(token),
+                    AuthSession.expires_at > utc_naive(),
+                    User.is_active.is_(True),
+                )
+            ).first()
+            if row is None:
+                raise HTTPException(status_code=401, detail="Authentication required")
+            return row[0]
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail="Authentication unavailable") from exc
 
 
 def login_page() -> HTMLResponse:

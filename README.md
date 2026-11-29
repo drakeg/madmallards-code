@@ -246,3 +246,7 @@ Keep the pinned version, license and checksum synchronized during updates.
 The approved visual direction is the first mascot-led mallard and terminal logo concept, with an original scalable site SVG and an independent favicon in `app/static/brand/`. The brand lockup identifies **Mad Mallard Code**, with **by Mad Mallard Solutions** as the company credit. No Mad Mallards Adventures branding is used in this product. See [brand guidelines](docs/BRAND.md).
 
 **Naming convention:** Default to **Mad Mallard** (singular) for products and company branding. **Mad Mallards Adventures** is intentionally plural. The existing repository URL and internal Docker/database identifiers are retained for compatibility, not as the product's public name.
+
+## Conversation privacy and account ownership
+
+Conversations are owned by the authenticated database user. Listing, viewing, or sending messages to another account's conversation returns no data (404 for direct IDs). New chat sessions record the account's ID server-side, not from client input. The additive `0003` migration preserves existing conversations and assigns pre-existing unowned chats to the administrator when available; the admin bootstrap handles records that still lack an owner. This does **not** yet provide separate repository workspace permissions or full production multi-tenancy. Keep LAN access trusted and use HTTPS before exposing credentials on untrusted networks.
