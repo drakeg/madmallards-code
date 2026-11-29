@@ -13,16 +13,14 @@ depends_on = None
 
 
 def upgrade():
-    op.add_column(
-        "coding_sessions",
-        sa.Column(
-            "owner_id",
-            sa.String(36),
-            sa.ForeignKey("users.id", ondelete="SET NULL"),
-            nullable=True,
-        ),
-    )
-    op.create_index("ix_coding_sessions_owner_id", "coding_sessions", ["owner_id"])
+    # Batch mode recreates the table on SQLite and alters it on MariaDB.
+    with op.batch_alter_table("coding_sessions") as batch:
+        batch.add_column(sa.Column("owner_id", sa.String(36), nullable=True))
+        batch.create_foreign_key(
+            "fk_coding_sessions_owner_id_users", "users", ["owner_id"], ["id"],
+            ondelete="SET NULL",
+        )
+        batch.create_index("ix_coding_sessions_owner_id", ["owner_id"])
     connection = op.get_bind()
     owner = connection.execute(
         sa.text("SELECT id FROM users WHERE is_admin = 1 ORDER BY created_at, id LIMIT 1")
@@ -35,5 +33,7 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_index("ix_coding_sessions_owner_id", table_name="coding_sessions")
-    op.drop_column("coding_sessions", "owner_id")
+    with op.batch_alter_table("coding_sessions") as batch:
+        batch.drop_index("ix_coding_sessions_owner_id")
+        batch.drop_constraint("fk_coding_sessions_owner_id_users", type_="foreignkey")
+        batch.drop_column("owner_id")
