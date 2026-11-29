@@ -146,3 +146,13 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Bundle pinned Bootstrap 5.3.3 CSS with upstream MIT license (no runtime CDN dependency)
 - Preserve authenticated API behavior and existing MariaDB data
 - Verify browser reflow at 390, 768, 1024 and 1440px and conversation filter interactions
+
+## MMC-033 — Conversation ownership isolation
+
+- Resolve active database-backed session to a server-side user ID
+- Add nullable owner ID migration to preserve existing conversations
+- Backfill unowned historical conversations to the administrator (migration or bootstrap)
+- Scope list, retrieve and AI message streams to the authenticated owner
+- Return 404 for foreign conversation IDs and deny before model/file context operations
+- Test two-user isolation and migration/legacy preservation
+- Next: per-user workspace permissions, authorization roles and HTTPS
