@@ -6,9 +6,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.auth import require_workspace_admin
-
 from app.api_models import provider
+from app.auth import require_workspace_admin
 from app.ollama import ModelProviderError, OllamaProvider
 from app.workspaces import ProposalRequest, preview_proposal, view_file, workspace_root
 
