@@ -6,11 +6,17 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.auth import require_workspace_admin
+
 from app.api_models import provider
 from app.ollama import ModelProviderError, OllamaProvider
 from app.workspaces import ProposalRequest, preview_proposal, view_file, workspace_root
 
-router = APIRouter(prefix="/api/v1/workspaces", tags=["workspaces"])
+router = APIRouter(
+    prefix="/api/v1/workspaces",
+    tags=["workspaces"],
+    dependencies=[Depends(require_workspace_admin)],
+)
 
 
 class AIProposalRequest(BaseModel):
