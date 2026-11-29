@@ -9,7 +9,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-router = APIRouter(prefix="/api/v1/workspaces", tags=["workspaces"])
+from app.auth import require_workspace_admin
+
+router = APIRouter(
+    prefix="/api/v1/workspaces",
+    tags=["workspaces"],
+    dependencies=[Depends(require_workspace_admin)],
+)
 WORKSPACE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 TEXT_EXTENSIONS = frozenset({
     ".py", ".md", ".txt", ".json", ".yaml", ".yml", ".toml",
