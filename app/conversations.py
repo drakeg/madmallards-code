@@ -160,7 +160,7 @@ async def post_message(
 
     # Commit the user's message before producing streaming output.
     with factory() as db:
-        record = session_record(db, conversation_id)
+        record = session_record(db, conversation_id, user_id)
         count = db.scalar(
             select(ChatMessage.id).where(ChatMessage.session_id == conversation_id).limit(1)
         )
