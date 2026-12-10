@@ -116,7 +116,7 @@ def login_page() -> HTMLResponse:
     markup = """<!doctype html><html lang="en" style="--brand-primary:{{ brand.primary_color }};--brand-accent:{{ brand.accent_color }}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in — {{ brand.product_name }} by {{ brand.company_name }}</title>
-<link rel="icon" href="{{ brand.favicon_url }}"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %}>
+<link rel="icon"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %} href="{{ brand.favicon_url }}">
 <script src="/static/brand.js" defer></script>
 <style>
 :root{color-scheme:light;--night:#0e1724;--mint:#b8f5d5;--line:#dce5e9;--ink:#152332}
