@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -9,6 +9,8 @@ from app.ai_proposals import router as ai_proposal_router
 from app.api_models import router as models_router
 from app.auth import authenticated
 from app.auth import router as auth_router
+from app.branding import DEFAULT_PRODUCT, brand_view, public_brand
+from app.branding import router as branding_router
 from app.conversations import router as conversations_router
 from app.github_status import router as github_router
 from app.workspaces import router as workspaces_router
@@ -19,12 +21,14 @@ app = FastAPI(title="Mad Mallard Code", version="0.1.0")
 @app.middleware("http")
 async def require_login(request: Request, call_next):
     # Docker health probes are intentionally unauthenticated.
-    if request.url.path == "/health" or request.url.path in {
-        "/auth/login",
-        "/favicon.ico",
-        "/static/brand/favicon.svg",
-        "/static/brand/mad-mallard-code-logo.svg",
-    }:
+    public_get = {
+        "/health", "/favicon.ico", "/static/brand/favicon.svg",
+        "/static/brand/neutral-favicon.svg",
+        "/static/brand/mad-mallard-code-logo.svg", "/static/brand.js",
+        "/api/v1/branding", "/api/v1/branding/logo",
+    }
+    if ((request.url.path == "/auth/login" and request.method in {"GET", "POST"})
+            or (request.method in {"GET", "HEAD"} and request.url.path in public_get)):
         return await call_next(request)
     if not authenticated(request):
         if request.url.path.startswith("/api/") or request.method != "GET":
@@ -42,6 +46,7 @@ async def require_login(request: Request, call_next):
 
 
 app.include_router(auth_router)
+app.include_router(branding_router)
 app.include_router(models_router)
 app.include_router(ai_proposal_router)
 app.include_router(github_router)
@@ -58,9 +63,23 @@ def health() -> dict[str, str]:
 
 @app.get("/api/v1/info")
 def info() -> dict[str, str]:
-    return {"name": "Mad Mallard Code", "version": "0.1.0", "phase": "foundation"}
+    try:
+        name = public_brand()["product_name"]
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        name = DEFAULT_PRODUCT
+    return {"name": name, "version": "0.1.0", "phase": "foundation"}
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallard Code"})
+    try:
+        brand = public_brand()
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        brand = brand_view(None)
+    return templates.TemplateResponse(
+        request, "index.html", {"project": brand["product_name"], "brand": brand}
+    )

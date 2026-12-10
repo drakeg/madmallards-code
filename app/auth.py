@@ -10,6 +10,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from jinja2 import Template
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -103,32 +104,43 @@ def require_workspace_admin(user_id: Annotated[str, Depends(current_user_id)]) -
 
 
 def login_page() -> HTMLResponse:
-    return HTMLResponse(
-        """<!doctype html><html lang="en"><head><meta charset="utf-8">
+    # Render the brand on the server to avoid showing the vendor logo before JS.
+    from app.branding import brand_view, public_brand
+
+    try:
+        brand = public_brand()
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        brand = brand_view(None)
+    markup = """<!doctype html><html lang="en" style="--brand-primary:{{ brand.primary_color }};--brand-accent:{{ brand.accent_color }}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — Mad Mallard Code by Mad Mallard Solutions</title>
-<link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg">
+<title>Sign in — {{ brand.product_name }} by {{ brand.company_name }}</title>
+<link rel="icon"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %} href="{{ brand.favicon_url }}">
+<script src="/static/brand.js" defer></script>
 <style>
 :root{color-scheme:light;--night:#0e1724;--mint:#b8f5d5;--line:#dce5e9;--ink:#152332}
 *{box-sizing:border-box}body{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;
-background:radial-gradient(circle at 10% 14%,#1f5551 0,transparent 31%),var(--night);
+background:radial-gradient(circle at 10% 14%,color-mix(in srgb,var(--brand-primary),#1f5551 35%) 0,transparent 31%),var(--night);
 color:var(--ink);min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;margin:0;padding:20px}
 main{width:min(100%,430px);max-width:430px;min-width:0;justify-self:center;padding:36px;background:#fff;border-radius:19px;
 box-shadow:0 25px 90px #0005}h1{font-size:1.75rem;letter-spacing:-.045em;margin:20px 0 8px}
-.login-logo{display:block;width:100%;height:auto;max-height:144px;object-fit:contain;padding:10px 12px;background:linear-gradient(130deg,#042824,#0d4240);border-radius:13px;border-bottom:4px solid #FF7868}
-.eyebrow{display:block;color:#246653;font-size:.68rem;font-weight:800;letter-spacing:.16em;margin-top:15px}
+.login-logo{display:block;width:100%;height:auto;max-height:144px;object-fit:contain;padding:10px 12px;background:linear-gradient(130deg,#042824,color-mix(in srgb,var(--brand-primary),#072c36 40%));border-radius:13px;border-bottom:4px solid var(--brand-accent)}
+.eyebrow{display:block;color:var(--brand-primary);font-size:.68rem;font-weight:800;letter-spacing:.16em;margin-top:15px}
 p{color:#506575;line-height:1.55}label{display:block;color:#263f4c;font-size:.85rem;font-weight:700;margin-top:17px}
 input,button{width:100%;font:inherit;border-radius:10px;padding:12px 14px;margin-top:7px}
 input{border:1px solid #b7cbd1;background:#fbfdfd;color:#172c39}
-input:focus{outline:3px solid #63b99b88;outline-offset:2px;border-color:#176e58}
-button{background:#0b7163;color:white;border:1px solid #146e56;cursor:pointer;font-weight:750;margin-top:23px}
-button:hover{background:#0c5944}button:disabled{opacity:.7;cursor:wait}
+input:focus{outline:3px solid #63b99b88;outline-offset:2px;border-color:var(--brand-primary)}
+button{background:var(--brand-primary);color:white;border:1px solid var(--brand-primary);cursor:pointer;font-weight:750;margin-top:23px}
+button:hover{background:color-mix(in srgb,var(--brand-primary),black 15%)}button:disabled{opacity:.7;cursor:wait}
 button:focus-visible{outline:3px solid #56b994;outline-offset:3px}
 small{color:#556b78;display:block;font-size:.75rem;line-height:1.65;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:18px}
 #status{color:#9f2424;min-height:1.4em;font-size:.88rem}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.login-brand-fallback{display:block;color:#e8fff2;background:#06392f;border-radius:12px;padding:20px;text-align:center;font-weight:800;font-size:1.55rem}
+.login-logo[hidden],.login-brand-fallback[hidden]{display:none!important}
 </style></head>
-<body><main><img class="login-logo" src="/static/brand/mad-mallard-code-logo.svg" alt="Mad Mallard Code by Mad Mallard Solutions" width="355" height="129"><span class="eyebrow">MAD MALLARD SOLUTIONS / LOCAL AI</span><h1>Welcome back.</h1><p>Sign in to your local coding workbench.</p>
+<body><main><img class="login-logo" src="{{ brand.logo_url or '' }}" alt="{{ brand.product_name }} by {{ brand.company_name }}" width="355" height="129"{% if not brand.logo_url %} hidden{% endif %}><span class="login-brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span><span class="eyebrow" id="brand-login-company">{{ brand.company_name }}</span><h1>Welcome back.</h1><p id="brand-login-tagline">{{ brand.tagline }}</p>
 <form id="login">
 <label for="username">Username</label>
 <input id="username" name="username" autocomplete="username" maxlength="64" required autofocus>
@@ -151,7 +163,9 @@ window.location.replace('/');
 }catch(_){document.getElementById('status').textContent='Unable to connect';}
 finally{button.disabled=false;}
 });
-</script></body></html>""",
+</script></body></html>"""
+    return HTMLResponse(
+        Template(markup, autoescape=True).render(brand=brand),
         status_code=200,
         headers={"Cache-Control": "no-store"},
     )

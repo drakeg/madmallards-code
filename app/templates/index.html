@@ -1,24 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="--brand-primary:{{ brand.primary_color }};--brand-accent:{{ brand.accent_color }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e1724">
   <meta name="description" content="A private, local-first AI coding workbench for your repositories and GitHub workflow.">
-  <title>Mad Mallard Code | By Mad Mallard Solutions</title>
-  <link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg">
+  <title>{{ brand.product_name }} | By {{ brand.company_name }}</title>
+  <link rel="icon"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %} href="{{ brand.favicon_url }}">
   <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link href="/static/chat.css" rel="stylesheet">
+  <script src="/static/brand.js" defer></script>
   <script src="/static/chat.js" defer></script>
   <script src="/static/workspaces.js" defer></script>
   <script src="/static/github.js" defer></script>
 </head>
 <body>
   <nav class="navbar app-navbar px-3 px-lg-4" aria-label="Primary">
-    <a class="navbar-brand brand-lockup" href="/" aria-label="Mad Mallard Code home">
-      <img class="brand-art" src="/static/brand/mad-mallard-code-logo.svg" width="240" height="87" alt="Mad Mallard Code — by Mad Mallard Solutions">
+    <a class="navbar-brand brand-lockup" href="/" aria-label="{{ brand.product_name }} home">
+      <img class="brand-art" src="{{ brand.logo_url or '' }}" width="240" height="87" alt="{{ brand.product_name }} by {{ brand.company_name }}"{% if not brand.logo_url %} hidden{% endif %}><span class="brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span>
     </a>
     <div class="nav-actions ms-auto">
+      <button id="brand-settings" class="btn btn-outline-light btn-sm" type="button" hidden>Brand settings</button>
       <span class="trust-indicator"><span class="status-dot" aria-hidden="true"></span> Private LAN</span>
       <button type="button" id="sidebar-toggle" class="btn btn-outline-light btn-sm d-md-none" aria-expanded="false" aria-controls="workspace-sidebar">Explore</button>
       <button type="button" id="logout-button" class="btn btn-outline-light btn-sm">Sign out</button>
@@ -90,7 +92,7 @@
         </section>
         <section id="messages" class="chat-scroll p-3 p-md-4" aria-label="Conversation messages" aria-live="polite">
           <div id="empty-state" class="welcome-state">
-            <div class="welcome-brand"><img src="/static/brand/mad-mallard-code-logo.svg" alt="Mad Mallard Code by Mad Mallard Solutions" width="500" height="182"></div>
+            <div class="welcome-brand"><img src="{{ brand.logo_url or '' }}" alt="{{ brand.product_name }} by {{ brand.company_name }}" width="500" height="182"{% if not brand.logo_url %} hidden{% endif %}><span class="welcome-brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span></div>
             <span class="welcome-kicker"><span class="welcome-spark" aria-hidden="true">✳</span> YOUR LOCAL DEVELOPMENT COPILOT</span>
             <h2>Make something <em>remarkable.</em></h2>
             <p class="welcome-lead">Think through an architecture, explore a repository, or turn a tricky bug into a clear next step. Your conversations stay on your local stack.</p>
@@ -109,7 +111,7 @@
               <button id="remove-file-context" type="button" class="btn btn-link btn-sm" hidden>Remove attachment</button>
             </div>
             <label for="prompt" class="form-label visually-hidden">Your question</label>
-            <textarea id="prompt" class="form-control mb-2" rows="2" maxlength="20000" placeholder="Ask Mad Mallard Code anything…" required></textarea>
+            <textarea id="prompt" class="form-control mb-2" rows="2" maxlength="20000" placeholder="Ask {{ brand.product_name }} anything…" required></textarea>
             <div class="d-flex align-items-center gap-2">
               <div id="connection-status" role="status" class="small text-secondary me-auto">Connecting to Ollama…</div>
               <button type="button" id="cancel-button" class="btn btn-outline-secondary btn-sm" hidden>Stop</button>
@@ -121,6 +123,19 @@
       </main>
     </div>
   </div>
+  <dialog id="brand-dialog" aria-labelledby="brand-dialog-title">
+    <form id="brand-form" class="brand-form">
+      <header><div class="eyebrow">ADMINISTRATION / WHITE LABEL</div><h2 id="brand-dialog-title">Brand settings</h2><p>Customize your installation without rebuilding the app.</p></header>
+      <label for="brand-product">Product name</label><input id="brand-product" name="product_name" maxlength="100" required>
+      <label for="brand-company">Company name</label><input id="brand-company" name="company_name" maxlength="100" required>
+      <label for="brand-tagline">Tagline</label><input id="brand-tagline" name="tagline" maxlength="200" required>
+      <div class="brand-color-row"><div><label for="brand-primary">Primary color</label><input id="brand-primary" name="primary_color" type="color"></div><div><label for="brand-accent">Accent color</label><input id="brand-accent" name="accent_color" type="color"></div></div>
+      <label for="brand-logo-file">Company logo (PNG, JPEG or WebP, up to 512 KB)</label><input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="brand-controls"><button type="button" class="btn btn-outline-secondary btn-sm" id="brand-clear-logo">Clear custom logo</button><button type="button" class="btn btn-outline-secondary btn-sm" id="brand-close">Cancel</button><button type="submit" class="btn btn-primary btn-sm" id="brand-save">Save branding</button></div>
+      <p id="brand-feedback" role="status" aria-live="polite"></p>
+      <p class="brand-legal">Required open-source notices remain available in the repository and licensing documentation.</p>
+    </form>
+  </dialog>
   <script src="/static/workbench.js" defer></script>
   <script>document.getElementById('logout-button').addEventListener('click', async () => {
     await fetch('/auth/logout', {method:'POST'});

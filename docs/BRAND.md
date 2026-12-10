@@ -43,3 +43,23 @@ Use the wide logo on the signed-in command bar and welcome screen, and the compa
 ## Naming standard
 
 Use **Mad Mallard** (singular) for the company, this coding product, and future products unless explicitly named otherwise. The sole established plural brand is **Mad Mallards Adventures**, which includes both owners. Do not change the existing `drakeg/madmallards-code` repository slug, Docker service identifiers or stored database names as part of this visible-name correction; those are technical identifiers whose migration must be planned separately.
+
+## Customer white-label configuration — MMC-035
+
+The installation-wide brand is stored in MariaDB (`brand_settings`, Alembic
+revision 0004), not `.env`. The original Mad Mallard Code and Mad Mallard
+Solutions defaults remain available for fresh installs. Authenticated
+administrators can open **Brand settings** from the workbench header to update
+product/company names, tagline, primary/accent colors, and a PNG/JPEG/WebP logo
+(up to 512 KB). No rebuild is required; the login page and main workbench use
+the same public, non-sensitive brand configuration, with the logo served from
+the application itself. Without a customer logo, a custom-name installation
+shows a customer wordmark instead of the Mad Mallard mascot.
+
+The existing application is still one installation per customer, with a shared
+brand. It is not yet a multi-tenant SaaS branding system. Nested third-party
+open-source interfaces, emails, exported reports, DNS/domain configuration and
+SSO are not automatically branded by these settings. Those require audited
+integration adapters and further releases. Do not remove required license
+notices when repackaging components. See root LICENSE and
+`app/static/vendor/bootstrap/LICENSE`.

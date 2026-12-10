@@ -2,7 +2,8 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, LargeBinary, String, Text
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -67,3 +68,16 @@ class AuthSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class BrandSettings(Base):
+    __tablename__ = "brand_settings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    company_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    tagline: Mapped[str] = mapped_column(String(200), nullable=False)
+    primary_color: Mapped[str] = mapped_column(String(7), nullable=False)
+    accent_color: Mapped[str] = mapped_column(String(7), nullable=False)
+    logo_bytes: Mapped[bytes | None] = mapped_column(LargeBinary().with_variant(MEDIUMBLOB, "mysql"), nullable=True)
+    logo_mime: Mapped[str | None] = mapped_column(String(32), nullable=True)

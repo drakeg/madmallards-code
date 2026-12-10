@@ -5,6 +5,8 @@ below describe merged development features, not independently published releases
 
 ## Unreleased — active pre-release development
 
+- Database-backed white-label branding GUI for installation-wide product/company names, colors, and image logo
+
 - Creative Studio workbench and responsive login refresh, offline Bootstrap CSS, conversation search
 - Local Ollama model discovery and streaming chat; MariaDB-backed history
 - Database-backed Argon2 passwords, revocable server-side sessions and admin bootstrap
