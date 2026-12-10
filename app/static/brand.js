@@ -8,7 +8,7 @@
 
   function paint(brand) {
     currentBrand = brand;
-    document.title = brand.product_name + " | " + brand.company_name;
+    document.title = brand.product_name + " | By " + brand.company_name;
     const root = document.documentElement;
     for (const [variable, color] of [["--brand-primary", brand.primary_color],
                                      ["--brand-accent", brand.accent_color]]) {
