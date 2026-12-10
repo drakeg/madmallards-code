@@ -181,3 +181,13 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Import with one atomic DB transaction and strict validation.
 - Add administrator-only export/import controls and regression tests.
 - Publish upstream integration branding and licensing acceptance gates.
+
+## MMC-037 — Profile and password rotation
+
+- Add prominent Profile navigation linking to a branded account page
+- Display signed-in username and account role from database identity
+- Verify existing password before accepting a new password (minimum 12 characters)
+- Rate-limit incorrect attempts and reject mismatched/reused passwords
+- Invalidate all user sessions after rotation and redirect to login
+- Keep non-admin users permitted to manage only their own credentials
+- Verify origin protections, disabled/expired sessions and privacy via regression tests
