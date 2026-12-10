@@ -21,3 +21,5 @@ below describe merged development features, not independently published releases
 - Approved sandboxed writes to isolated workspaces with rollback and audit logs
 - Authorized GitHub PR lifecycle and private-repository integration
 - Broader end-to-end UI tests, concurrency safeguards, and release packaging
+
+- Portable versioned brand-package export/import for customer deployments

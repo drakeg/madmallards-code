@@ -2,9 +2,10 @@
 import base64
 import binascii
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -183,3 +184,78 @@ def clear_logo(_: Annotated[str, Depends(admin_user)]) -> dict:
             return brand_view(record)
     except (SQLAlchemyError, RuntimeError):
         raise HTTPException(503, "Could not clear logo") from None
+
+
+class BrandPackage(BaseModel):
+    """Versioned, credential-free and self-contained customer brand transfer."""
+
+    format: Literal["mad-mallard-brand-package"]
+    schema_version: Literal[1]
+    settings: BrandingUpdate
+    logo_base64: str | None = Field(default=None, min_length=16, max_length=720000)
+
+
+def parse_logo(encoded: str | None) -> tuple[bytes | None, str | None]:
+    if encoded is None:
+        return None, None
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error):
+        raise HTTPException(422, "Invalid logo encoding") from None
+    if len(raw) > MAX_LOGO or not (mime := detect_logo(raw)):
+        raise HTTPException(422, "Brand package logo must be PNG, JPEG or WebP under 512 KB")
+    return raw, mime
+
+
+@router.get("/export")
+def export_brand(_: Annotated[str, Depends(admin_user)]) -> JSONResponse:
+    try:
+        with factory()() as db:
+            record = settings_record(db)
+            view = brand_view(record)
+            settings = {key: view[key] for key in BrandingUpdate.model_fields}
+            result = {
+                "format": "mad-mallard-brand-package",
+                "schema_version": 1,
+                "settings": settings,
+                "logo_base64": (
+                    base64.b64encode(record.logo_bytes).decode("ascii")
+                    if record and record.logo_bytes else None
+                ),
+            }
+            return JSONResponse(
+                content=result,
+                headers={"Cache-Control": "no-store",
+                         "Content-Disposition": 'attachment; filename="brand-package.json"'},
+            )
+    except (SQLAlchemyError, RuntimeError):
+        raise HTTPException(503, "Could not export branding") from None
+
+
+@router.put("/import")
+def import_brand(
+    payload: BrandPackage, _: Annotated[str, Depends(admin_user)]
+) -> dict:
+    """Validate entire package before committing any changes atomically."""
+    values = payload.settings.model_dump()
+    for key in ("product_name", "company_name", "tagline"):
+        values[key] = values[key].strip()
+        if not values[key] or any(ord(c) < 32 for c in values[key]):
+            raise HTTPException(422, "Brand text cannot contain control characters or be blank")
+    raw, mime = parse_logo(payload.logo_base64)
+    try:
+        with factory()() as db:
+            record = settings_record(db)
+            if record is None:
+                record = BrandSettings(id=1, **values)
+                db.add(record)
+            else:
+                for key, value in values.items():
+                    setattr(record, key, value)
+            record.logo_bytes = raw
+            record.logo_mime = mime
+            db.commit()
+            db.refresh(record)
+            return brand_view(record)
+    except (SQLAlchemyError, RuntimeError):
+        raise HTTPException(503, "Could not import branding") from None

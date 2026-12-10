@@ -225,3 +225,9 @@ body {background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,
 .sidebar-intro .eyebrow {color:#b8ffdc}
 .message-role,.welcome-state h2 em {color:var(--brand-primary)}
 .brand-fallback small,.welcome-brand-fallback small,.login-brand-fallback small {display:block;font-size:.33em;letter-spacing:.08em;font-weight:600;margin-top:8px}
+
+.brand-package {border:1px solid #cddde0;border-radius:11px;padding:12px;margin-top:10px;min-width:0}
+.brand-package legend {font-size:.9rem;font-weight:800;width:auto;float:none;padding:0 6px;margin:0}
+.brand-package p {color:#5b6872;font-size:.78rem;line-height:1.5;margin:0 0 7px}
+.brand-package #brand-import-file {font-size:.77rem;max-width:100%}
+.brand-package .brand-controls {justify-content:flex-start;margin-top:5px}

@@ -152,3 +152,76 @@ def test_login_brand_endpoints_public_but_edits_require_auth(client, monkeypatch
     assert browser.get("/static/chat.css").status_code == 303
     assert browser.put("/api/v1/branding", json=config()).status_code == 401
     assert browser.get("/api/v1/branding/access").status_code == 401
+
+
+def test_admin_can_export_credential_free_versioned_package(client):
+    browser, _, _ = client
+    response = browser.get("/api/v1/branding/export")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert "brand-package.json" in response.headers["content-disposition"]
+    pack = response.json()
+    assert pack["format"] == "mad-mallard-brand-package"
+    assert pack["schema_version"] == 1
+    assert pack["settings"]["product_name"] == "Mad Mallard Code"
+    assert pack["logo_base64"] is None
+    assert "password" not in response.text.lower()
+    assert "database_url" not in response.text.lower()
+    assert "token" not in response.text.lower()
+
+
+def test_portable_brand_roundtrip_preserves_image_and_replaces_atomically(client):
+    browser, factory, _ = client
+    assert browser.put("/api/v1/branding", json=config()).status_code == 200
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aS8AAAAASUVORK5CYII="
+    )
+    assert browser.put("/api/v1/branding/logo", json={"content_base64": base64.b64encode(png).decode()}).status_code == 200
+    package = browser.get("/api/v1/branding/export").json()
+    assert base64.b64decode(package["logo_base64"]) == png
+    assert browser.put("/api/v1/branding", json=config(product_name="Temporary Workspace")).status_code == 200
+    assert browser.delete("/api/v1/branding/logo").status_code == 200
+    restored = browser.put("/api/v1/branding/import", json=package)
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["product_name"] == "Customer Studio"
+    assert restored.json()["custom_logo"] is True
+    assert browser.get("/api/v1/branding/logo").content == png
+    with factory() as db:
+        assert db.query(BrandSettings).count() == 1
+
+
+def test_import_rejects_invalid_schema_and_image_without_mutating_brand(client):
+    browser, _, _ = client
+    assert browser.put("/api/v1/branding", json=config()).status_code == 200
+    package = browser.get("/api/v1/branding/export").json()
+    broken = [
+        {**package, "format": "unrelated-platform"},
+        {**package, "schema_version": 2},
+        {**package, "settings": config(primary_color="not-a-color")},
+        {**package, "logo_base64": base64.b64encode(b"<svg><script>bad</script></svg>").decode()},
+    ]
+    for payload in broken:
+        response = browser.put("/api/v1/branding/import", json=payload)
+        assert response.status_code == 422, response.text
+        assert browser.get("/api/v1/branding").json()["product_name"] == "Customer Studio"
+
+
+def test_nonadmin_and_anonymous_cannot_export_or_import_brand(client, monkeypatch):
+    browser, _, identity = client
+    package = browser.get("/api/v1/branding/export").json()
+    identity["user_id"] = "member"
+    assert browser.get("/api/v1/branding/export").status_code == 403
+    assert browser.put("/api/v1/branding/import", json=package).status_code == 403
+    monkeypatch.setattr(main, "authenticated", lambda request: False)
+    assert browser.get("/api/v1/branding/export").status_code == 401
+    assert browser.put("/api/v1/branding/import", json=package).status_code == 401
+
+
+def test_admin_ui_exposes_brand_package_controls(client):
+    browser, _, _ = client
+    html = browser.get("/").text
+    script = browser.get("/static/brand.js").text
+    for item in ('id="brand-export"', 'id="brand-import"', 'id="brand-import-file"'):
+        assert item in html
+    assert '"/api/v1/branding/export"' in script
+    assert '"/api/v1/branding/import"' in script

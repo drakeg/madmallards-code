@@ -122,6 +122,39 @@
         feedback.textContent = "Custom logo cleared.";
       } catch (error) { feedback.textContent = error.message; }
     });
+    byId("brand-export").addEventListener("click", async () => {
+      const feedback = byId("brand-feedback");
+      try {
+        const pack = await api("/api/v1/branding/export", "GET");
+        const file = new Blob([JSON.stringify(pack, null, 2)], {type:"application/json"});
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "brand-package.json";
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        feedback.textContent = "Exported a credential-free brand package.";
+      } catch (error) { feedback.textContent = error.message; }
+    });
+    byId("brand-import").addEventListener("click", async () => {
+      const feedback = byId("brand-feedback");
+      const field = byId("brand-import-file");
+      if (!field.files.length) {
+        feedback.textContent = "Choose a brand-package.json file first.";
+        return;
+      }
+      if (field.files[0].size > 900000) {
+        feedback.textContent = "Brand package is too large.";
+        return;
+      }
+      if (!window.confirm("Replace the current brand settings and logo with this package?")) return;
+      try {
+        const data = JSON.parse(await field.files[0].text());
+        await api("/api/v1/branding/import", "PUT", data);
+        feedback.textContent = "Imported brand package. Refreshing…";
+        window.location.reload();
+      } catch (error) { feedback.textContent = error.message; }
+    });
     byId("brand-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const feedback = byId("brand-feedback");
