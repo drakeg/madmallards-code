@@ -10,6 +10,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from jinja2 import Template
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -103,11 +104,19 @@ def require_workspace_admin(user_id: Annotated[str, Depends(current_user_id)]) -
 
 
 def login_page() -> HTMLResponse:
-    return HTMLResponse(
-        """<!doctype html><html lang="en"><head><meta charset="utf-8">
+    # Render the brand on the server to avoid showing the vendor logo before JS.
+    from app.branding import brand_view, public_brand
+
+    try:
+        brand = public_brand()
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        brand = brand_view(None)
+    markup = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — Mad Mallard Code by Mad Mallard Solutions</title>
-<link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg">
+<title>Sign in — {{ brand.product_name }} by {{ brand.company_name }}</title>
+<link rel="icon" href="{{ brand.logo_url or '/static/brand/neutral-favicon.svg' }}"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %}>
 <script src="/static/brand.js" defer></script>
 <style>
 :root{color-scheme:light;--night:#0e1724;--mint:#b8f5d5;--line:#dce5e9;--ink:#152332}
@@ -131,7 +140,7 @@ small{color:#556b78;display:block;font-size:.75rem;line-height:1.65;overflow-wra
 .login-brand-fallback{display:block;color:#e8fff2;background:#06392f;border-radius:12px;padding:20px;text-align:center;font-weight:800;font-size:1.55rem}
 .login-logo[hidden],.login-brand-fallback[hidden]{display:none!important}
 </style></head>
-<body><main><img class="login-logo" src="/static/brand/mad-mallard-code-logo.svg" alt="Mad Mallard Code by Mad Mallard Solutions" width="355" height="129"><span class="login-brand-fallback" hidden>Mad Mallard Code</span><span class="eyebrow" id="brand-login-company">MAD MALLARD SOLUTIONS / LOCAL AI</span><h1>Welcome back.</h1><p id="brand-login-tagline">Sign in to your local coding workbench.</p>
+<body><main><img class="login-logo" src="{{ brand.logo_url or '' }}" alt="{{ brand.product_name }} by {{ brand.company_name }}" width="355" height="129"{% if not brand.logo_url %} hidden{% endif %}><span class="login-brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span><span class="eyebrow" id="brand-login-company">{{ brand.company_name }}</span><h1>Welcome back.</h1><p id="brand-login-tagline">{{ brand.tagline }}</p>
 <form id="login">
 <label for="username">Username</label>
 <input id="username" name="username" autocomplete="username" maxlength="64" required autofocus>
@@ -154,7 +163,9 @@ window.location.replace('/');
 }catch(_){document.getElementById('status').textContent='Unable to connect';}
 finally{button.disabled=false;}
 });
-</script></body></html>""",
+</script></body></html>"""
+    return HTMLResponse(
+        Template(markup, autoescape=True).render(brand=brand),
         status_code=200,
         headers={"Cache-Control": "no-store"},
     )

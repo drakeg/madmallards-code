@@ -9,7 +9,7 @@ from app.ai_proposals import router as ai_proposal_router
 from app.api_models import router as models_router
 from app.auth import authenticated
 from app.auth import router as auth_router
-from app.branding import DEFAULT_PRODUCT, public_brand
+from app.branding import DEFAULT_PRODUCT, brand_view, public_brand
 from app.branding import router as branding_router
 from app.conversations import router as conversations_router
 from app.github_status import router as github_router
@@ -74,4 +74,12 @@ def info() -> dict[str, str]:
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"project": "Mad Mallard Code"})
+    try:
+        brand = public_brand()
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        brand = brand_view(None)
+    return templates.TemplateResponse(
+        request, "index.html", {"project": brand["product_name"], "brand": brand}
+    )

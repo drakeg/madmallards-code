@@ -62,6 +62,14 @@ def test_admin_updates_persist_and_custom_name_never_shows_vendor_logo(client):
     assert response.json()["logo_url"] is None
     assert "neutral-favicon.svg" in browser.get("/static/brand.js").text
     assert browser.get("/api/v1/branding").json()["product_name"] == "Customer Studio"
+    for page in ("/", "/auth/login"):
+        html = browser.get(page).text
+        assert "Customer Studio" in html
+        assert "Acme Repairs" in html
+        assert "Mad Mallard Solutions" not in html
+        assert "brand-fallback" in html
+        assert 'src=""' in html
+    assert "Customer Studio" in browser.get("/api/v1/info").json()["name"]
     assert browser.get("/api/v1/info").json()["name"] == "Customer Studio"
     with factory() as db:
         row = db.get(BrandSettings, 1)
