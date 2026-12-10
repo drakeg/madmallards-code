@@ -48,6 +48,7 @@ def brand_view(record: BrandSettings | None) -> dict:
             "primary_color": DEFAULT_PRIMARY,
             "accent_color": DEFAULT_ACCENT,
             "logo_url": DEFAULT_LOGO,
+            "favicon_url": "/static/brand/favicon.svg",
             "custom_logo": False,
         }
     is_default = (record.product_name == DEFAULT_PRODUCT and record.company_name == DEFAULT_COMPANY)
@@ -58,6 +59,10 @@ def brand_view(record: BrandSettings | None) -> dict:
         "primary_color": record.primary_color,
         "accent_color": record.accent_color,
         "logo_url": "/api/v1/branding/logo" if record.logo_bytes else (DEFAULT_LOGO if is_default else None),
+        "favicon_url": (
+            "/api/v1/branding/logo" if record.logo_bytes else
+            ("/static/brand/favicon.svg" if is_default else "/static/brand/neutral-favicon.svg")
+        ),
         "custom_logo": bool(record.logo_bytes),
     }
 

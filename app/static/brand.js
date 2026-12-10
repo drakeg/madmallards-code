@@ -46,7 +46,7 @@
     }
     const favicon = document.querySelector('link[rel="icon"]');
     if (favicon) {
-      favicon.href = logo || "/static/brand/neutral-favicon.svg";
+      favicon.href = brand.favicon_url || "/static/brand/neutral-favicon.svg";
       if (brand.custom_logo) favicon.removeAttribute("type");
       else favicon.type = "image/svg+xml";
     }

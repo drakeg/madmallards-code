@@ -51,6 +51,7 @@ def test_default_identity_and_public_logo(client):
     assert brand["product_name"] == "Mad Mallard Code"
     assert brand["company_name"] == "Mad Mallard Solutions"
     assert brand["logo_url"].endswith("mad-mallard-code-logo.svg")
+    assert brand["favicon_url"] == "/static/brand/favicon.svg"
     assert browser.get("/api/v1/branding/logo").status_code == 404
     assert browser.get("/static/brand.js").status_code == 200
 
@@ -60,6 +61,7 @@ def test_admin_updates_persist_and_custom_name_never_shows_vendor_logo(client):
     response = browser.put("/api/v1/branding", json=config())
     assert response.status_code == 200, response.text
     assert response.json()["logo_url"] is None
+    assert response.json()["favicon_url"] == "/static/brand/neutral-favicon.svg"
     assert "neutral-favicon.svg" in browser.get("/static/brand.js").text
     assert browser.get("/api/v1/branding").json()["product_name"] == "Customer Studio"
     for page in ("/", "/auth/login"):
