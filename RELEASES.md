@@ -25,3 +25,5 @@ below describe merged development features, not independently published releases
 - Portable versioned brand-package export/import for customer deployments
 
 - Self-service account Profile and password change, with active-session revocation
+
+- Reviewed code-diff workflow can now export a safe updated workspace ZIP

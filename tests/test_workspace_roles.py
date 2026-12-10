@@ -1,4 +1,6 @@
 """Shared host workspaces must never be exposed to non-admin accounts."""
+import hashlib
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
@@ -74,3 +76,18 @@ def test_no_workspace_authorization_when_database_unavailable(client, monkeypatc
     # Database errors are not silently converted into admin permission.
     with pytest.raises(RuntimeError):
         browser.get("/api/v1/workspaces")
+
+
+def test_reviewed_zip_export_is_admin_only(client):
+    browser, identity, _ = client
+    request = {
+        "path": "README.md",
+        "baseline_sha256": hashlib.sha256(b"Confidential source").hexdigest(),
+        "proposed_content": "# Safe edited copy",
+    }
+    route = "/api/v1/workspaces/demo/export-reviewed"
+    assert browser.post(route, json=request).status_code == 403
+    identity["id"] = "admin-1"
+    result = browser.post(route, json=request)
+    assert result.status_code == 200, result.text[:200]
+    assert result.headers["content-type"].startswith("application/zip")

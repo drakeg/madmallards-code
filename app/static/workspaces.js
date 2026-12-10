@@ -8,6 +8,7 @@
   const pathLabel = $("workspace-path");
   let currentFile = null;
   let reviewedDiff = "";
+  let reviewedContent = null;
 
   async function get(url) {
     const response = await fetch(url);
@@ -33,7 +34,9 @@
       + "/file?path=" + encodeURIComponent(path));
     currentFile = data;
     reviewedDiff = "";
+    reviewedContent = null;
     $("download-proposal-patch").hidden = true;
+    $("download-reviewed-zip").hidden = true;
     $("proposal-content").value = data.content;
     $("proposal-diff").textContent = "";
     $("proposal-diff").hidden = true;
@@ -54,7 +57,9 @@
     tree.replaceChildren();
     currentFile = null;
     reviewedDiff = "";
+    reviewedContent = null;
     $("download-proposal-patch").hidden = true;
+    $("download-reviewed-zip").hidden = true;
     $("file-preview").hidden = true;
     pathLabel.textContent = workspace ? "/" + workspace + (path ? "/" + path : "") : "";
     if (!workspace) return;
@@ -116,13 +121,17 @@
       if (!response.ok) throw new Error(data.detail || "Model proposal failed");
       $("proposal-content").value = data.proposed_content;
       reviewedDiff = data.diff || "";
+      reviewedContent = $("proposal-content").value;
       $("download-proposal-patch").hidden = !reviewedDiff;
+      $("download-reviewed-zip").hidden = !reviewedDiff;
       $("proposal-diff").textContent = reviewedDiff || "No changes";
       $("proposal-diff").hidden = false;
       $("proposal-status").textContent = "Review generated diff. No file was modified.";
     } catch (error) {
       reviewedDiff = "";
+      reviewedContent = null;
       $("download-proposal-patch").hidden = true;
+      $("download-reviewed-zip").hidden = true;
       $("proposal-status").textContent = error.message;
     } finally {
       button.disabled = false;
@@ -145,18 +154,62 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Unable to preview changes");
       reviewedDiff = data.diff || "";
+      reviewedContent = $("proposal-content").value;
       $("download-proposal-patch").hidden = !reviewedDiff;
+      $("download-reviewed-zip").hidden = !reviewedDiff;
       $("proposal-diff").textContent = reviewedDiff || "No changes";
       $("proposal-diff").hidden = false;
       $("proposal-status").textContent = "Preview only — no file was modified.";
     } catch (error) {
       reviewedDiff = "";
+      reviewedContent = null;
       $("download-proposal-patch").hidden = true;
+      $("download-reviewed-zip").hidden = true;
       $("proposal-status").textContent = error.message;
     }
   });
+  $("download-reviewed-zip").addEventListener("click", async () => {
+    if (!currentFile || !reviewedDiff) return;
+    if (reviewedContent !== $("proposal-content").value) {
+      $("proposal-status").textContent = "The proposed content changed. Preview the diff again before exporting.";
+      return;
+    }
+    const button = $("download-reviewed-zip");
+    button.disabled = true;
+    $("proposal-status").textContent = "Preparing a copy of the updated workspace…";
+    try {
+      const response = await fetch("/api/v1/workspaces/" +
+        encodeURIComponent(currentFile.workspace) + "/export-reviewed", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          path: currentFile.path,
+          baseline_sha256: currentFile.sha256,
+          proposed_content: reviewedContent
+        })
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.detail || "Unable to export workspace");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = currentFile.workspace + "-reviewed.zip";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("proposal-status").textContent = "Downloaded updated project copy. Original files remain unchanged. Test the copy before use.";
+    } catch (error) { $("proposal-status").textContent = error.message; }
+    finally { button.disabled = false; }
+  });
   $("download-proposal-patch").addEventListener("click", () => {
     if (!currentFile || !reviewedDiff) return;
+    if (reviewedContent !== $("proposal-content").value) {
+      $("proposal-status").textContent = "Preview your edits again before downloading the patch.";
+      return;
+    }
     const filename = (currentFile.workspace + "_" + currentFile.path)
       .replace(/[^a-zA-Z0-9._-]/g, "_") + ".patch";
     const blob = new Blob([reviewedDiff], {type: "text/x-patch;charset=utf-8"});
