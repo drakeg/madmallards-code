@@ -269,3 +269,12 @@ are in [docs/BRAND.md](docs/BRAND.md).
 **Scope:** This is one brand per deployment. Bundled third-party applications,
 email templates, domains, reports and integrations are not yet automatically
 rebranded. Required MIT and upstream license notices remain in the package.
+
+### Portable customer brand package
+
+The administrator's **Brand settings** dialog can export a JSON brand package
+and import it on another installation without moving accounts, chats or database
+credentials. Settings and optional logo transfer in one transaction. The JSON
+may contain proprietary artwork and is not encrypted. See
+[white-label integration standards](docs/WHITE_LABEL_INTEGRATIONS.md) for the
+remaining third-party UI, SSO, packaging and license audits.

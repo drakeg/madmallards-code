@@ -174,3 +174,10 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Keep all brand modifications admin-only and core license notices intact
 - Test default identity, custom identity, persistence, upload/remove and access control
 - Next: customer domains, SMTP/email branding, unified third-party app shell and adapter audits
+
+## MMC-036 — Portable customer brand package
+
+- Export versioned, credential-free brand settings and optional logo.
+- Import with one atomic DB transaction and strict validation.
+- Add administrator-only export/import controls and regression tests.
+- Publish upstream integration branding and licensing acceptance gates.
