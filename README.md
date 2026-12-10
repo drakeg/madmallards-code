@@ -313,3 +313,15 @@ It never executes the proposed code, pushes to GitHub, overwrites the original,
 or automatically merges anything. Review and test the downloaded copy before
 using it. This is an intermediate step toward an approved staged-code and
 pull-request workflow.
+
+### Syntax preflight for reviewed changes
+
+When you generate or preview a code change, the workbench automatically checks
+syntax for **Python, JSON, TOML, and XML** against the current file's baseline.
+Results appear below the proposal; choose **Recheck syntax** after a review.
+Parsing requires no code execution, shell access, GitHub permissions or host
+writes. A parsing error includes the diagnostic message and line when available.
+Other languages, including JavaScript, report **not checked**, never a false
+success. A successful syntax check is **not** a substitute for tests, security
+review, type checking, or end-to-end verification. The ZIP export remains a
+manual review action and does not automatically execute proposed code.

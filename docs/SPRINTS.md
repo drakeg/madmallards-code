@@ -200,3 +200,12 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Keep original workspace strictly read-only and perform no code execution
 - Require administrator access like all other shared repository operations
 - Next: test-run staging copies and gated GitHub PR creation with clear audit trail
+
+## MMC-039 — Non-executing syntax preflight
+
+- Validate proposed Python, JSON, TOML and XML with Python standard-library parsers
+- Check baseline hash and administrator permissions before validation
+- Report explicit passed / failed / not-checked statuses; include diagnostic line
+- Automatically run after diff preview and allow manual recheck
+- Never execute untrusted code, invoke external tools or modify the repository
+- Next: isolated tests for reviewed working copies and approved GitHub PR workflow

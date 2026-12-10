@@ -41,6 +41,8 @@
     $("proposal-diff").textContent = "";
     $("proposal-diff").hidden = true;
     $("proposal-status").textContent = "";
+    $("preflight-status").textContent = "";
+    $("preflight-proposal").hidden = true;
     $("proposal-panel").open = false;
     $("preview-title").textContent = select.value + " / " + data.path;
     $("preview-code").textContent = data.content;
@@ -60,6 +62,8 @@
     reviewedContent = null;
     $("download-proposal-patch").hidden = true;
     $("download-reviewed-zip").hidden = true;
+    $("preflight-proposal").hidden = true;
+    $("preflight-status").textContent = "";
     $("file-preview").hidden = true;
     pathLabel.textContent = workspace ? "/" + workspace + (path ? "/" + path : "") : "";
     if (!workspace) return;
@@ -96,6 +100,35 @@
     }
     await browse();
   }
+  async function runPreflight() {
+    if (!currentFile || reviewedContent === null) return;
+    const label = $("preflight-status");
+    if (reviewedContent !== $("proposal-content").value) {
+      label.textContent = "Content changed since review. Preview the diff again first.";
+      return;
+    }
+    label.textContent = "Checking syntax without running code…";
+    try {
+      const response = await fetch("/api/v1/workspaces/" +
+        encodeURIComponent(currentFile.workspace) + "/preflight", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({path: currentFile.path,
+          baseline_sha256: currentFile.sha256, proposed_content: reviewedContent})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Preflight failed");
+      const line = result.line ? " (line " + result.line + ")" : "";
+      label.textContent = result.status === "passed" ?
+        "Syntax check passed: " + result.message :
+        (result.status === "failed" ? "Syntax check failed" + line + ": " :
+          "Syntax not checked: ") + result.message;
+      label.dataset.status = result.status;
+    } catch (error) {
+      label.textContent = error.message;
+      label.dataset.status = "error";
+    }
+  }
+  $("preflight-proposal").addEventListener("click", runPreflight);
   $("ai-preview-proposal").addEventListener("click", async () => {
     if (!currentFile) return;
     const instruction = $("ai-change-request").value.trim();
@@ -124,14 +157,18 @@
       reviewedContent = $("proposal-content").value;
       $("download-proposal-patch").hidden = !reviewedDiff;
       $("download-reviewed-zip").hidden = !reviewedDiff;
+      $("preflight-proposal").hidden = !reviewedDiff;
       $("proposal-diff").textContent = reviewedDiff || "No changes";
       $("proposal-diff").hidden = false;
       $("proposal-status").textContent = "Review generated diff. No file was modified.";
+      if (reviewedDiff) await runPreflight();
     } catch (error) {
       reviewedDiff = "";
       reviewedContent = null;
       $("download-proposal-patch").hidden = true;
       $("download-reviewed-zip").hidden = true;
+      $("preflight-proposal").hidden = true;
+      $("preflight-status").textContent = "";
       $("proposal-status").textContent = error.message;
     } finally {
       button.disabled = false;
@@ -157,14 +194,18 @@
       reviewedContent = $("proposal-content").value;
       $("download-proposal-patch").hidden = !reviewedDiff;
       $("download-reviewed-zip").hidden = !reviewedDiff;
+      $("preflight-proposal").hidden = !reviewedDiff;
       $("proposal-diff").textContent = reviewedDiff || "No changes";
       $("proposal-diff").hidden = false;
       $("proposal-status").textContent = "Preview only — no file was modified.";
+      if (reviewedDiff) await runPreflight();
     } catch (error) {
       reviewedDiff = "";
       reviewedContent = null;
       $("download-proposal-patch").hidden = true;
       $("download-reviewed-zip").hidden = true;
+      $("preflight-proposal").hidden = true;
+      $("preflight-status").textContent = "";
       $("proposal-status").textContent = error.message;
     }
   });

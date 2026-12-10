@@ -13,6 +13,7 @@ from app.branding import DEFAULT_PRODUCT, brand_view, public_brand
 from app.branding import router as branding_router
 from app.conversations import router as conversations_router
 from app.github_status import router as github_router
+from app.preflight import router as preflight_router
 from app.profile import router as profile_router
 from app.reviewed_export import router as reviewed_export_router
 from app.workspaces import router as workspaces_router
@@ -56,6 +57,7 @@ app.include_router(github_router)
 app.include_router(conversations_router)
 app.include_router(workspaces_router)
 app.include_router(reviewed_export_router)
+app.include_router(preflight_router)
 app.mount('/static', StaticFiles(directory=str(Path(__file__).parent / 'static')), name='static')
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 

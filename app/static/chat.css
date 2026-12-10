@@ -248,3 +248,6 @@ body {background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,
 #profile-status {min-height:1.4em;color:#8b3630;font-size:.87rem;margin:15px 0 0}
 .profile-warning {font-size:.78rem;color:#657885;line-height:1.5}
 @media(max-width:767.98px){.profile-main{margin:24px auto 50px}.profile-card{padding:18px}}
+#preflight-status {min-height:1.1em;color:#456475;overflow-wrap:anywhere}
+#preflight-status[data-status="passed"] {color:#096a49}
+#preflight-status[data-status="failed"],#preflight-status[data-status="error"] {color:#aa352a;font-weight:650}
