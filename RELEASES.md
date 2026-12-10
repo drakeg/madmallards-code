@@ -27,3 +27,5 @@ below describe merged development features, not independently published releases
 - Self-service account Profile and password change, with active-session revocation
 
 - Reviewed code-diff workflow can now export a safe updated workspace ZIP
+
+- Static syntax preflight for reviewed Python, JSON, TOML and XML changes
