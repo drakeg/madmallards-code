@@ -191,3 +191,12 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Invalidate all user sessions after rotation and redirect to login
 - Keep non-admin users permitted to manage only their own credentials
 - Verify origin protections, disabled/expired sessions and privacy via regression tests
+
+## MMC-038 — Export a reviewed updated workspace ZIP
+
+- After previewed diff, export a complete bounded project copy with one changed file
+- Verify the reviewed baseline hash and reject changed content or stale revisions
+- Exclude symlinks, hidden/secret files and unbounded or oversized repositories
+- Keep original workspace strictly read-only and perform no code execution
+- Require administrator access like all other shared repository operations
+- Next: test-run staging copies and gated GitHub PR creation with clear audit trail

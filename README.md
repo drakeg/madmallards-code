@@ -290,3 +290,26 @@ local storage, emailed or exposed through the profile API.
 
 **Security:** The LAN deployment currently uses HTTP. Set up HTTPS before
 entering credentials from an untrusted network.
+
+## From an AI diff to a testable project copy
+
+Open a mounted repository in the **Repository explorer**, select a source file,
+then expand **Draft a proposed replacement**. Describe a change and choose
+**Generate AI diff** (or edit the proposed content yourself and choose **Preview
+diff**). Review the proposed changes before proceeding. You can now select:
+
+- **Download reviewed .patch** for manual Git application.
+- **Download updated workspace ZIP** for a project copy containing the reviewed
+  replacement file while leaving the source workspace untouched.
+
+The ZIP is generated from the application's read-only repository mount and
+contains up to 1,500 files / 32 MiB uncompressed; a single source file may be
+at most 8 MiB. It excludes hidden files and directories (including `.git` and
+`.env`), known private key and local database extensions, and symlinks. The
+exporter rejects a changed baseline, excessive size or missing target. Because
+hidden files such as `.github` and `.gitignore` are intentionally excluded,
+this first export is for **inspection and local testing, not a release bundle**.
+It never executes the proposed code, pushes to GitHub, overwrites the original,
+or automatically merges anything. Review and test the downloaded copy before
+using it. This is an intermediate step toward an approved staged-code and
+pull-request workflow.
