@@ -13,6 +13,7 @@ from app.branding import DEFAULT_PRODUCT, brand_view, public_brand
 from app.branding import router as branding_router
 from app.conversations import router as conversations_router
 from app.github_status import router as github_router
+from app.profile import router as profile_router
 from app.workspaces import router as workspaces_router
 
 app = FastAPI(title="Mad Mallard Code", version="0.1.0")
@@ -47,6 +48,7 @@ async def require_login(request: Request, call_next):
 
 app.include_router(auth_router)
 app.include_router(branding_router)
+app.include_router(profile_router)
 app.include_router(models_router)
 app.include_router(ai_proposal_router)
 app.include_router(github_router)
@@ -83,3 +85,14 @@ def home(request: Request):
     return templates.TemplateResponse(
         request, "index.html", {"project": brand["product_name"], "brand": brand}
     )
+
+
+@app.get("/profile", response_class=HTMLResponse)
+def profile_page(request: Request):
+    try:
+        brand = public_brand()
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        brand = brand_view(None)
+    return templates.TemplateResponse(request, "profile.html", {"brand": brand})

@@ -23,3 +23,5 @@ below describe merged development features, not independently published releases
 - Broader end-to-end UI tests, concurrency safeguards, and release packaging
 
 - Portable versioned brand-package export/import for customer deployments
+
+- Self-service account Profile and password change, with active-session revocation

@@ -231,3 +231,20 @@ body {background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,
 .brand-package p {color:#5b6872;font-size:.78rem;line-height:1.5;margin:0 0 7px}
 .brand-package #brand-import-file {font-size:.77rem;max-width:100%}
 .brand-package .brand-controls {justify-content:flex-start;margin-top:5px}
+
+/* Account profile and self-service credential rotation. */
+.profile-main {width:min(100%,750px);margin:38px auto 70px;padding:0 20px}
+.profile-main h1 {font-size:clamp(2rem,4vw,3rem);font-weight:850;letter-spacing:-.055em;margin:10px 0}
+.profile-intro {color:#566978;line-height:1.6;margin:0 0 28px}
+.profile-card {background:#fff;border:1px solid #d7e4e5;border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 5px 25px #0a302219}
+.profile-card h2 {font-size:1.25rem;letter-spacing:-.025em;font-weight:800;margin:0 0 18px}
+.profile-details {display:grid;grid-template-columns:120px 1fr;gap:10px;margin:0}
+.profile-details dt {color:#657883}.profile-details dd {font-weight:700;margin:0;overflow-wrap:anywhere}
+.profile-card label {font-weight:700;font-size:.9rem;display:block;margin-top:15px;margin-bottom:6px}
+.profile-card input {width:100%;border:1px solid #b7cbd1;background:#fbfdfd;border-radius:9px;padding:12px 14px}
+.profile-card input:focus {border-color:var(--brand-primary);outline:3px solid #36ad8540}
+.profile-hint {color:#687b86;font-size:.78rem;margin-top:6px}
+.profile-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+#profile-status {min-height:1.4em;color:#8b3630;font-size:.87rem;margin:15px 0 0}
+.profile-warning {font-size:.78rem;color:#657885;line-height:1.5}
+@media(max-width:767.98px){.profile-main{margin:24px auto 50px}.profile-card{padding:18px}}

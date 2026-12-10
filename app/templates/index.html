@@ -20,6 +20,7 @@
       <img class="brand-art" src="{{ brand.logo_url or '' }}" width="240" height="87" alt="{{ brand.product_name }} by {{ brand.company_name }}"{% if not brand.logo_url %} hidden{% endif %}><span class="brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span>
     </a>
     <div class="nav-actions ms-auto">
+      <a id="profile-link" class="btn btn-outline-light btn-sm" href="/profile">Profile</a>
       <button id="brand-settings" class="btn btn-outline-light btn-sm" type="button" hidden>Brand settings</button>
       <span class="trust-indicator"><span class="status-dot" aria-hidden="true"></span> Private LAN</span>
       <button type="button" id="sidebar-toggle" class="btn btn-outline-light btn-sm d-md-none" aria-expanded="false" aria-controls="workspace-sidebar">Explore</button>

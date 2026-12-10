@@ -278,3 +278,15 @@ credentials. Settings and optional logo transfer in one transaction. The JSON
 may contain proprietary artwork and is not encrypted. See
 [white-label integration standards](docs/WHITE_LABEL_INTEGRATIONS.md) for the
 remaining third-party UI, SSO, packaging and license audits.
+
+## Account profile and changing your password
+
+After signing in, open **Profile** from the top navigation. Enter your current
+password, a new unique password of at least 12 characters, and confirmation.
+The server verifies your current Argon2-hashed password, revokes all existing
+sessions, and asks you to sign in again. Both administrators and ordinary
+members can change their own passwords. No credentials are stored in browser
+local storage, emailed or exposed through the profile API.
+
+**Security:** The LAN deployment currently uses HTTP. Set up HTTPS before
+entering credentials from an untrusted network.

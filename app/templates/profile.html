@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" style="--brand-primary:{{ brand.primary_color }};--brand-accent:{{ brand.accent_color }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1724">
+  <title>Profile | {{ brand.product_name }}</title>
+  <link rel="icon"{% if not brand.custom_logo %} type="image/svg+xml"{% endif %} href="{{ brand.favicon_url }}">
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/chat.css" rel="stylesheet">
+  <script src="/static/brand.js" defer></script>
+  <script src="/static/profile.js" defer></script>
+</head>
+<body>
+  <nav class="navbar app-navbar px-3 px-lg-4" aria-label="Primary">
+    <a class="navbar-brand brand-lockup" href="/" aria-label="{{ brand.product_name }} home">
+      <img class="brand-art" src="{{ brand.logo_url or '' }}" width="240" height="87" alt="{{ brand.product_name }} by {{ brand.company_name }}"{% if not brand.logo_url %} hidden{% endif %}><span class="brand-fallback"{% if brand.logo_url %} hidden{% endif %}>{{ brand.product_name }}<small>{{ brand.company_name }}</small></span>
+    </a>
+    <a class="btn btn-outline-light btn-sm ms-auto" href="/">Back to workbench</a>
+  </nav>
+  <main class="profile-main">
+    <div class="eyebrow">ACCOUNT / SECURITY</div>
+    <h1>My profile</h1>
+    <p class="profile-intro">Manage your account credentials. Changing your password signs you out on every device.</p>
+    <section class="profile-card" aria-labelledby="profile-account-heading">
+      <h2 id="profile-account-heading">Account</h2>
+      <dl class="profile-details"><dt>Username</dt><dd id="profile-username">Loading…</dd><dt>Access</dt><dd id="profile-role">Loading…</dd></dl>
+    </section>
+    <section class="profile-card" aria-labelledby="password-heading">
+      <h2 id="password-heading">Change password</h2>
+      <form id="password-form" autocomplete="off">
+        <label for="current-password">Current password</label>
+        <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+        <label for="new-password">New password</label>
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <div class="profile-hint">At least 12 characters. Use a unique password.</div>
+        <label for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <div class="profile-actions">
+          <button id="change-password" type="submit" class="btn btn-primary">Change password</button>
+          <a href="/" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+      <p id="profile-status" role="status" aria-live="polite"></p>
+    </section>
+    <p class="profile-warning">This local installation currently uses HTTP, which does not encrypt login traffic. Use only a trusted LAN until HTTPS is configured.</p>
+  </main>
+</body>
+</html>
