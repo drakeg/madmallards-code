@@ -254,3 +254,18 @@ Conversations are owned by the authenticated database user. Listing, viewing, or
 ## Shared workspace permissions
 
 Until explicit per-user workspace grants are implemented, **only active administrator accounts** can browse the shared repository mount, preview files, attach repository files to model conversations, or request AI code proposals. Ordinary authenticated users can still use chat without attached repository files. The `workspaces` mount remains read-only; this is a deliberate fail-closed policy rather than a complete multi-tenant authorization solution. HTTPS is still required before using untrusted networks.
+
+## White-label Brand Manager
+
+A deployment can use its own product name, company name, colors and logo in the
+login and application shell without forking the code or editing `.env`. Once
+signed in as an administrator, select **Brand settings**. Changes are stored
+in MariaDB; the application and login screens read the same settings.
+Customer logos may be PNG, JPEG or WebP up to 512 KB. If a customer changes
+the product/company name without uploading a logo, a customer wordmark is used
+rather than displaying the default Mad Mallard logo. Full details and limits
+are in [docs/BRAND.md](docs/BRAND.md).
+
+**Scope:** This is one brand per deployment. Bundled third-party applications,
+email templates, domains, reports and integrations are not yet automatically
+rebranded. Required MIT and upstream license notices remain in the package.

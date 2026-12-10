@@ -164,3 +164,13 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Keep ordinary authenticated users able to use chat without repository attachments
 - Add negative authorization tests for non-admin and disabled admin users
 - Next: explicit per-user workspace grants, HTTPS termination, and audited permissions management
+
+## MMC-035 — Database-backed white-label identity MVP
+
+- Add singleton brand configuration migration preserving existing users and chats
+- Provide admin GUI for company/product names, tagline, theme colors and logo
+- Serve login/workbench branding and logo without runtime external dependencies
+- Reject invalid colors, control characters, SVG/script uploads and oversized logos
+- Keep all brand modifications admin-only and core license notices intact
+- Test default identity, custom identity, persistence, upload/remove and access control
+- Next: customer domains, SMTP/email branding, unified third-party app shell and adapter audits

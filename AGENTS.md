@@ -48,3 +48,12 @@ The Bootstrap 5.3.3 CSS bundle is vendored in `app/static/vendor/bootstrap/`
 with its upstream MIT license. Do not silently introduce remote CDN runtime
 requirements or copy paid design blocks. If updating this dependency, verify
 upstream version, license, checksum, styles and browser QA at responsive widths.
+
+## White-label readiness
+
+For every customer-visible addition, check default and customized database brand
+configurations, both login and authenticated UI, and role restrictions. Avoid
+hardcoding Mad Mallard names in customer-facing runtime text; retain the proper
+upstream copyright and license notices. Brand changes must be administrator-only
+and must never require rebuilding images or altering `.env` secrets. Multi-tool
+integrations require their own branding compatibility and license audits.
