@@ -29,3 +29,5 @@ below describe merged development features, not independently published releases
 - Reviewed code-diff workflow can now export a safe updated workspace ZIP
 
 - Static syntax preflight for reviewed Python, JSON, TOML and XML changes
+
+- Reviewed workspace ZIP testing via explicitly approved host-only CLI (pending CI validation)
