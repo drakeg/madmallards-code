@@ -209,3 +209,11 @@ Still out of scope: GitHub code-edit agents, multi-user security, concurrency lo
 - Automatically run after diff preview and allow manual recheck
 - Never execute untrusted code, invoke external tools or modify the repository
 - Next: isolated tests for reviewed working copies and approved GitHub PR workflow
+
+## MMC-040 — Reviewed archive sandbox (host-only increment)
+
+- Require explicit CLI approval of a reviewed workspace ZIP.
+- Reject unsafe paths, nonregular files, duplicate paths and oversized archives.
+- Stage temporarily, identify the archive by SHA-256 and reuse restricted unittest runner.
+- Clean staging on completion or failure; leave originals untouched.
+- Remaining: GUI test results, durable audit history and approval-backed GitHub writes.

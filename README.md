@@ -325,3 +325,12 @@ Other languages, including JavaScript, report **not checked**, never a false
 success. A successful syntax check is **not** a substitute for tests, security
 review, type checking, or end-to-end verification. The ZIP export remains a
 manual review action and does not automatically execute proposed code.
+
+## Test a reviewed workspace export
+
+On the trusted Docker host, review the downloaded ZIP and run
+`python -m scripts.run_reviewed_tests /path/to/reviewed.zip --approve`.
+The command stages a bounded temporary copy, reports its SHA-256 and runs the
+existing restricted unittest sandbox. It removes staging files afterward and
+never modifies the original repository. The existing local sandbox image is
+required. No web execution endpoint or automatic approval is introduced.
